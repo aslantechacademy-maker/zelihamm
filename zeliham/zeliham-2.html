@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#ff4fa3" />
+    <title>Zeliham 💜</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+      /* ─── Reset & Base ─── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { height: 100%; -webkit-text-size-adjust: 100%; }
+
+      body {
+        min-height: 100%;
+        font-family: 'Inter', system-ui, sans-serif;
+        background: #08000f;
+        color: #fff;
+        overflow-x: hidden;
+      }
+
+      /* ─── Noise texture overlay ─── */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 1000;
+        opacity: .5;
+      }
+
+      /* ─── Ambient blobs ─── */
+      .blob {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: .55;
+        animation: blobDrift var(--dur, 20s) ease-in-out infinite alternate;
+      }
+      .blob-1 { width: 500px; height: 500px; background: radial-gradient(#9b1fe8, transparent 70%); top: -180px; left: -150px; --dur: 22s; }
+      .blob-2 { width: 420px; height: 420px; background: radial-gradient(#e8197a, transparent 70%); bottom: -160px; right: -120px; --dur: 18s; animation-direction: alternate-reverse; }
+      .blob-3 { width: 300px; height: 300px; background: radial-gradient(#3d00a0, transparent 70%); top: 40%; left: 30%; --dur: 25s; }
+
+      @keyframes blobDrift {
+        from { transform: translate(0, 0) scale(1); }
+        to   { transform: translate(30px, 20px) scale(1.08); }
+      }
+
+      /* ─── Particle canvas layer ─── */
+      #particleLayer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        overflow: hidden;
+      }
+
+      /* ─── INTRO SCREEN ─── */
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5rem;
+        background: #08000f;
+        transition: opacity 1.4s cubic-bezier(.4,0,.2,1), transform 1.4s cubic-bezier(.4,0,.2,1);
+      }
+      #intro.out {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+      }
+
+      /* Flower ring animation */
+      .flower-ring {
+        position: relative;
+        width: min(260px, 70vw);
+        height: min(260px, 70vw);
+      }
+      .flower-ring svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        filter: drop-shadow(0 0 40px rgba(232,25,122,.5));
+        animation: ringRotate 30s linear infinite;
+      }
+      @keyframes ringRotate {
+        to { transform: rotate(360deg); }
+      }
+
+      /* Center pulse */
+      .center-pulse {
+        position: absolute;
+        inset: 22%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,47,143,.6) 0%, rgba(124,58,237,.3) 60%, transparent 100%);
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(.9); opacity: .6; }
+        50%       { transform: scale(1.1); opacity: 1; }
+      }
+
+      /* Center heart */
+      .center-heart {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(2.8rem, 12vw, 4.5rem);
+        animation: heartBeat 1.8s ease-in-out infinite;
+      }
+      @keyframes heartBeat {
+        0%, 100% { transform: scale(1); }
+        14%      { transform: scale(1.18); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.12); }
+      }
+
+      .intro-name {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(2.2rem, 10vw, 3.8rem);
+        font-weight: 600;
+        font-style: italic;
+        background: linear-gradient(135deg, #ff90c8 0%, #c084fc 50%, #ff90c8 100%);
+        background-size: 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: shimmer 3s linear infinite;
+        letter-spacing: -.01em;
+        line-height: 1;
+      }
+      @keyframes shimmer {
+        0%   { background-position: 0% 50%; }
+        100% { background-position: 200% 50%; }
+      }
+
+      .intro-sub {
+        font-size: .78rem;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.35);
+        font-weight: 300;
+      }
+
+      .tap-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .9rem 2rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.15);
+        background: rgba(255,255,255,.06);
+        backdrop-filter: blur(12px);
+        color: rgba(255,255,255,.75);
+        font-family: 'Inter', sans-serif;
+        font-size: .88rem;
+        font-weight: 400;
+        letter-spacing: .06em;
+        cursor: pointer;
+        transition: background .3s, border-color .3s, color .3s, transform .2s;
+        animation: tapGlow 2.5s ease-in-out infinite 1.5s;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      .tap-btn:hover, .tap-btn:active {
+        background: rgba(255,47,143,.18);
+        border-color: rgba(255,47,143,.4);
+        color: #fff;
+        transform: scale(1.03);
+      }
+      @keyframes tapGlow {
+        0%,100% { box-shadow: 0 0 0 0 rgba(255,47,143,0); }
+        50%      { box-shadow: 0 0 0 10px rgba(255,47,143,0); }
+      }
+
+      /* ─── MAIN CONTENT ─── */
+      #content {
+        position: relative;
+        z-index: 10;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 0 1.2rem 5rem;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 1s ease .2s, transform 1s ease .2s;
+      }
+      #content.visible { opacity: 1; transform: translateY(0); }
+
+      /* ─── TOP HERO ─── */
+      .hero {
+        padding: 3.5rem 0 2.5rem;
+        text-align: center;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .3rem .9rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255,47,143,.3);
+        background: rgba(255,47,143,.08);
+        font-size: .7rem;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: rgba(255,47,143,.9);
+        margin-bottom: 1.2rem;
+      }
+      .hero h1 {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(2.4rem, 9vw, 3.6rem);
+        font-weight: 600;
+        font-style: italic;
+        line-height: 1.15;
+        letter-spacing: -.01em;
+        color: #fff;
+      }
+      .hero h1 .grad {
+        background: linear-gradient(100deg, #ff90c8, #c084fc 50%, #a5f3fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .hero-line {
+        width: 50px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,47,143,.7), transparent);
+        margin: 1.2rem auto;
+      }
+      .hero-sub {
+        color: rgba(255,255,255,.45);
+        font-size: .82rem;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-weight: 300;
+      }
+
+      /* ─── CARDS ─── */
+      .cards {
+        display: flex;
+        flex-direction: column;
+        gap: .9rem;
+      }
+
+      .card {
+        position: relative;
+        border-radius: 22px;
+        padding: 1.5rem 1.4rem;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(28px);
+        transition: opacity .65s ease, transform .65s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card.show { opacity: 1; transform: translateY(0); }
+
+      /* Glassmorphism base */
+      .card-glass {
+        background: rgba(255,255,255,.04);
+        border: 1px solid rgba(255,255,255,.09);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+
+      /* Colored accent variants */
+      .card-rose   { border-color: rgba(255,47,143,.2); background: rgba(255,47,143,.06); }
+      .card-violet { border-color: rgba(139,92,246,.2); background: rgba(139,92,246,.06); }
+      .card-sky    { border-color: rgba(56,189,248,.18); background: rgba(56,189,248,.05); }
+      .card-gold   { border-color: rgba(251,191,36,.18); background: rgba(251,191,36,.05); }
+      .card-bloom  { border-color: rgba(244,114,182,.22); background: rgba(244,114,182,.06); }
+
+      /* Inner shimmer line */
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.15) 50%, transparent 100%);
+      }
+
+      /* Glow orb per card */
+      .card-orb {
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        filter: blur(50px);
+        pointer-events: none;
+        opacity: .35;
+        top: -40px;
+        right: -40px;
+      }
+
+      .card-icon {
+        font-size: 1.6rem;
+        line-height: 1;
+        margin-bottom: .7rem;
+        display: block;
+      }
+
+      .card-tag {
+        display: inline-block;
+        font-size: .62rem;
+        font-weight: 500;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--tag-color, rgba(255,255,255,.35));
+        margin-bottom: .5rem;
+        padding: .18rem .6rem;
+        border-radius: 999px;
+        border: 1px solid var(--tag-border, rgba(255,255,255,.1));
+        background: var(--tag-bg, rgba(255,255,255,.04));
+      }
+
+      .card blockquote {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(1.05rem, 4vw, 1.22rem);
+        font-style: italic;
+        font-weight: 400;
+        color: rgba(255,255,255,.9);
+        line-height: 1.7;
+        border: none;
+      }
+
+      /* ─── LOVE NOTE SECTION ─── */
+      .love-note {
+        position: relative;
+        margin-top: 1.2rem;
+        border-radius: 26px;
+        padding: 2.2rem 1.6rem;
+        text-align: center;
+        overflow: hidden;
+        border: 1px solid rgba(255,47,143,.25);
+        background: rgba(255,47,143,.05);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity .8s ease, transform .8s ease;
+      }
+      .love-note.show { opacity: 1; transform: translateY(0); }
+
+      .love-note::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% 0%, rgba(255,47,143,.12) 0%, transparent 65%);
+        pointer-events: none;
+      }
+
+      .love-note .ln-emoji {
+        font-size: 2.4rem;
+        display: block;
+        margin-bottom: .8rem;
+        animation: floatEmoji 3.5s ease-in-out infinite;
+      }
+      @keyframes floatEmoji {
+        0%, 100% { transform: translateY(0) rotate(-4deg); }
+        50%       { transform: translateY(-8px) rotate(4deg); }
+      }
+
+      .love-note p {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(1.1rem, 4.5vw, 1.35rem);
+        font-style: italic;
+        color: rgba(255,255,255,.88);
+        line-height: 1.75;
+        max-width: 340px;
+        margin: 0 auto;
+      }
+
+      .love-note .signature {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        margin-top: 1.3rem;
+        padding: .35rem 1.1rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, rgba(255,47,143,.25), rgba(139,92,246,.25));
+        border: 1px solid rgba(255,47,143,.3);
+        font-size: .78rem;
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+        color: rgba(255,255,255,.75);
+        letter-spacing: .06em;
+      }
+
+      /* ─── TIMELINE ─── */
+      .timeline {
+        margin-top: 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity .8s ease .1s, transform .8s ease .1s;
+      }
+      .timeline.show { opacity: 1; transform: translateY(0); }
+
+      .tl-item {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+
+      .tl-line {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex-shrink: 0;
+        width: 32px;
+      }
+      .tl-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--dot-c, #ff2f8f);
+        box-shadow: 0 0 10px var(--dot-c, #ff2f8f);
+        flex-shrink: 0;
+        margin-top: .22rem;
+      }
+      .tl-connector {
+        width: 1px;
+        flex: 1;
+        min-height: 28px;
+        background: linear-gradient(180deg, var(--dot-c, #ff2f8f), transparent);
+        opacity: .35;
+      }
+      .tl-item:last-child .tl-connector { display: none; }
+
+      .tl-body {
+        padding-bottom: 1.5rem;
+        flex: 1;
+      }
+      .tl-label {
+        font-size: .68rem;
+        font-weight: 500;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--dot-c, #ff2f8f);
+        margin-bottom: .3rem;
+        opacity: .9;
+      }
+      .tl-text {
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-style: italic;
+        font-size: clamp(1rem, 3.8vw, 1.15rem);
+        color: rgba(255,255,255,.82);
+        line-height: 1.6;
+      }
+
+      /* ─── WHATSAPP ─── */
+      .wa-wrap {
+        margin-top: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity .8s ease, transform .8s ease;
+      }
+      .wa-wrap.show { opacity: 1; transform: translateY(0); }
+
+      .wa-eyebrow {
+        font-size: .72rem;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,.3);
+        font-weight: 300;
+      }
+
+      .wa-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .7rem;
+        padding: 1rem 2.2rem;
+        border-radius: 999px;
+        text-decoration: none;
+        font-family: 'Inter', sans-serif;
+        font-size: .95rem;
+        font-weight: 500;
+        color: #fff;
+        background: linear-gradient(135deg, #128c5e 0%, #25d366 100%);
+        box-shadow: 0 4px 24px rgba(37,211,102,.3), inset 0 1px 0 rgba(255,255,255,.15);
+        transition: transform .25s ease, box-shadow .25s ease;
+        position: relative;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wa-btn::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent);
+        transition: left .5s ease;
+      }
+      .wa-btn:hover::after, .wa-btn:focus::after { left: 140%; }
+      .wa-btn:hover, .wa-btn:focus {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 32px rgba(37,211,102,.45), inset 0 1px 0 rgba(255,255,255,.15);
+        outline: none;
+      }
+      .wa-btn:active { transform: scale(.97); }
+
+      /* ─── BACK ─── */
+      .back {
+        display: flex;
+        justify-content: center;
+        margin-top: 2.5rem;
+        padding-bottom: 1rem;
+      }
+      .back a {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        color: rgba(255,255,255,.22);
+        font-size: .76rem;
+        text-decoration: none;
+        letter-spacing: .08em;
+        transition: color .2s;
+      }
+      .back a:hover { color: rgba(255,255,255,.55); }
+
+      /* ─── FLOATING PARTICLES ─── */
+      .p {
+        position: absolute;
+        pointer-events: none;
+        left: var(--l);
+        top: var(--t);
+        width: var(--s);
+        height: var(--s);
+        color: var(--c);
+        opacity: 0;
+        animation: pFloat var(--d) ease-in-out var(--dl) infinite;
+        will-change: transform, opacity;
+      }
+      .p svg { width: 100%; height: 100%; display: block; }
+      @keyframes pFloat {
+        0%   { opacity: 0; transform: translate(-50%,-50%) translateY(0) rotate(0deg) scale(var(--sc,.9)); }
+        8%   { opacity: var(--a,.25); }
+        85%  { opacity: var(--a,.25); }
+        100% { opacity: 0; transform: translate(-50%,-50%) translateY(-115vh) rotate(25deg) scale(calc(var(--sc,.9)*1.1)); }
+      }
+
+      /* ─── Section separator ─── */
+      .sep {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        margin: 1.5rem 0;
+        color: rgba(255,255,255,.15);
+        font-size: .7rem;
+        letter-spacing: .18em;
+      }
+      .sep::before, .sep::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Ambient blobs -->
+    <div class="blob blob-1" aria-hidden="true"></div>
+    <div class="blob blob-2" aria-hidden="true"></div>
+    <div class="blob blob-3" aria-hidden="true"></div>
+
+    <!-- Particle layer -->
+    <div id="particleLayer" aria-hidden="true"></div>
+
+    <!-- ══ INTRO SCREEN ══ -->
+    <div id="intro" role="main">
+      <div class="flower-ring" aria-hidden="true">
+        <div class="center-pulse"></div>
+        <div class="center-heart">🌸</div>
+        <svg viewBox="0 0 200 200" fill="none">
+          <!-- Rotating petal ring -->
+          <g opacity=".7">
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg1)" transform="rotate(0 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg1)" transform="rotate(30 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg2)" transform="rotate(60 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg2)" transform="rotate(90 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg3)" transform="rotate(120 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg3)" transform="rotate(150 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg1)" transform="rotate(180 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg1)" transform="rotate(210 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg2)" transform="rotate(240 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg2)" transform="rotate(270 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg3)" transform="rotate(300 100 100)"/>
+            <ellipse cx="100" cy="38" rx="12" ry="26" fill="url(#rg3)" transform="rotate(330 100 100)"/>
+          </g>
+          <circle cx="100" cy="100" r="18" fill="url(#rg4)" opacity=".9"/>
+          <defs>
+            <radialGradient id="rg1"><stop offset="0%" stop-color="#ff90c8"/><stop offset="100%" stop-color="#9b1fe8" stop-opacity="0"/></radialGradient>
+            <radialGradient id="rg2"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#9b1fe8" stop-opacity="0"/></radialGradient>
+            <radialGradient id="rg3"><stop offset="0%" stop-color="#ff4fa3"/><stop offset="100%" stop-color="#9b1fe8" stop-opacity="0"/></radialGradient>
+            <radialGradient id="rg4"><stop offset="0%" stop-color="#ffe082"/><stop offset="100%" stop-color="#ff8f00"/></radialGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div style="text-align:center;">
+        <p class="intro-sub" style="margin-bottom:.6rem;">güzel kızım</p>
+        <p class="intro-name">Zeliham</p>
+      </div>
+
+      <button class="tap-btn" id="enterBtn" aria-label="Devam et">
+        <span>Devam Et</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <!-- ══ MAIN CONTENT ══ -->
+    <div id="content" aria-live="polite" aria-label="Zeliha için mesajlar">
+
+      <!-- Hero -->
+      <header class="hero">
+        <div class="hero-badge">💜 Yeni başlangıçlar</div>
+        <h1>Seninle her şey<br><span class="grad">daha güzel</span></h1>
+        <div class="hero-line"></div>
+        <p class="hero-sub">Zeliham</p>
+      </header>
+
+      <!-- Cards -->
+      <div class="cards" id="cardWrap">
+
+        <!-- Card 1: Güzelliği -->
+        <div class="card card-glass card-rose">
+          <div class="card-orb" style="background:radial-gradient(#ff2f8f, transparent 70%)"></div>
+          <span class="card-icon">✨</span>
+          <span class="card-tag" style="--tag-color:rgba(255,144,200,.8);--tag-border:rgba(255,47,143,.2);--tag-bg:rgba(255,47,143,.07);">Güzelliğin</span>
+          <blockquote>
+            "Gülümsediğinde dünyada başka hiçbir şeye bakmak istemiyorum — gözlerin anlatıyor her şeyi, söze bile gerek kalmıyor."
+          </blockquote>
+        </div>
+
+        <!-- Card 2: Yeni aşk -->
+        <div class="card card-glass card-violet">
+          <div class="card-orb" style="background:radial-gradient(#8b5cf6, transparent 70%)"></div>
+          <span class="card-icon">🌙</span>
+          <span class="card-tag" style="--tag-color:rgba(192,132,252,.8);--tag-border:rgba(139,92,246,.25);--tag-bg:rgba(139,92,246,.07);">İlk günler</span>
+          <blockquote>
+            "Yeni tanışıyoruz, henüz her şeyi bilmiyoruz birbirimiz hakkında — ama bu belirsizlik bile çok güzel, seninle keşfetmek istiyorum her şeyi."
+          </blockquote>
+        </div>
+
+        <!-- Card 3: Güzelliği 2 -->
+        <div class="card card-glass card-sky">
+          <div class="card-orb" style="background:radial-gradient(#38bdf8, transparent 70%)"></div>
+          <span class="card-icon">🦋</span>
+          <span class="card-tag" style="--tag-color:rgba(125,211,252,.8);--tag-border:rgba(56,189,248,.2);--tag-bg:rgba(56,189,248,.05);">Sadece sen</span>
+          <blockquote>
+Seninle her gün biraz daha güzelleşiyor. Gülüşün içimi ısıtıyor, birlikte geçirdiğimiz her an ise en güzel anılarıma dönüşüyor. ❤️          </blockquote>
+        </div>
+
+        <!-- Card 4: Güzel günler -->
+        <div class="card card-glass card-gold">
+          <div class="card-orb" style="background:radial-gradient(#fbbf24, transparent 70%)"></div>
+          <span class="card-icon">☀️</span>
+          <span class="card-tag" style="--tag-color:rgba(251,191,36,.8);--tag-border:rgba(251,191,36,.2);--tag-bg:rgba(251,191,36,.05);">Güzel günler</span>
+          <blockquote>
+Güzel gözlüm, bir tanem, güzel kadınım, en güzelim, meleğim, huzurum, mucizem, kalbim, göz bebeğim, eşsizim, hayalim, iyi ki sen, gülüşüne hayranım, gözlerine aşığım, iyi ki varsın. ❤️
+          </blockquote>
+        </div>
+
+        <!-- Card 5: Gelecek -->
+        <div class="card card-glass card-bloom">
+          <div class="card-orb" style="background:radial-gradient(#f472b6, transparent 70%)"></div>
+          <span class="card-icon">🌸</span>
+          <span class="card-tag" style="--tag-color:rgba(244,114,182,.8);--tag-border:rgba(244,114,182,.22);--tag-bg:rgba(244,114,182,.06);">Gelecek</span>
+          <blockquote>
+            "Bilmiyorum neler yaşayacağız, ama seninle her şeyin güzel olacağına inanıyorum — seninle yürümek istiyorum bu yolda."
+          </blockquote>
+        </div>
+
+      </div>
+
+      <!-- Sep -->
+      <div class="sep" aria-hidden="true">💜</div>
+
+      <!-- Timeline -->
+      <div class="timeline" id="tl">
+        <div class="tl-item">
+          <div class="tl-line">
+            <div class="tl-dot" style="--dot-c:#ff2f8f"></div>
+            <div class="tl-connector"></div>
+          </div>
+          <div class="tl-body">
+            <p class="tl-label">Şu an</p>
+            <p class="tl-text">"Tanışmak, baktıkça fark etmek — bu en güzel başlangıç."</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-line">
+            <div class="tl-dot" style="--dot-c:#a855f7"></div>
+            <div class="tl-connector"></div>
+          </div>
+          <div class="tl-body">
+            <p class="tl-label">Birlikte</p>
+            <p class="tl-text">"Güldüğümüz anlar, birlikte geçirilen saatler — bunları biriktirmek istiyorum seninle."</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-line">
+            <div class="tl-dot" style="--dot-c:#38bdf8"></div>
+            <div class="tl-connector"></div>
+          </div>
+          <div class="tl-body">
+            <p class="tl-label">Gelecek</p>
+            <p class="tl-text">"Kim bilir neler bizi bekliyor — seninle keşfetmek istiyorum hepsini."</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Love Note -->
+      <div class="love-note" id="loveNote">
+        <span class="ln-emoji">💜</span>
+        <p>
+          Zeliham, henüz yeni tanıştık ama seni her gördüğümde içimde bir şeyler değişiyor.
+          Güzelliğin sadece yüzünde değil — gülüşünde, bakışında, tavrında.
+          <br><br>
+          Seninle güzel günler yaşamak istiyorum.
+        </p>
+        <span class="signature">— Ömer 💜</span>
+      </div>
+
+      <!-- WhatsApp -->
+      <div class="wa-wrap" id="waWrap">
+        <p class="wa-eyebrow">Yazabilirsin</p>
+        <a
+          href="https://wa.me/905382616437"
+          class="wa-btn"
+          target="_blank"
+          rel="noopener noreferrer"
+          id="waBtn"
+          aria-label="WhatsApp'tan mesaj gönder"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+          </svg>
+          WhatsApp'tan Yaz 💜
+        </a>
+      </div>
+
+      <!-- Back -->
+      <div class="back">
+        <a href="index.html" aria-label="Geri dön">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M12 6l-7 6 7 6"/></svg>
+          Geri dön
+        </a>
+      </div>
+
+    </div>
+
+    <script>
+    (() => {
+      const intro   = document.getElementById('intro');
+      const content = document.getElementById('content');
+      const enterBtn= document.getElementById('enterBtn');
+      const cardWrap= document.getElementById('cardWrap');
+      const loveNote= document.getElementById('loveNote');
+      const tl      = document.getElementById('tl');
+      const waWrap  = document.getElementById('waWrap');
+      const pLayer  = document.getElementById('particleLayer');
+
+      const rand  = (a,b) => Math.random()*(b-a)+a;
+      const randi = (a,b) => Math.floor(rand(a,b+1));
+      const pick  = arr => arr[randi(0,arr.length-1)];
+
+      /* ── Enter ── */
+      let entered = false;
+      function enter() {
+        if (entered) return;
+        entered = true;
+        intro.classList.add('out');
+        setTimeout(() => { intro.style.display = 'none'; }, 1500);
+        content.classList.add('visible');
+        spawnParticles();
+        revealElements();
+      }
+
+      enterBtn.addEventListener('click', enter);
+      enterBtn.addEventListener('touchend', e => { e.preventDefault(); enter(); }, { passive: false });
+      // auto after 7s
+      setTimeout(enter, 7000);
+
+      /* ── Reveal elements ── */
+      function revealElements() {
+        const cards = cardWrap.querySelectorAll('.card');
+        cards.forEach((c, i) => setTimeout(() => c.classList.add('show'), 250 + i * 160));
+        setTimeout(() => tl.classList.add('show'),      250 + cards.length * 160 + 100);
+        setTimeout(() => loveNote.classList.add('show'),250 + cards.length * 160 + 350);
+        setTimeout(() => waWrap.classList.add('show'),  250 + cards.length * 160 + 650);
+      }
+
+      /* ── Particles ── */
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const heartSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4s-7.2-4.3-9.3-8.4C.9 8.1 3 5.2 6.2 5.2c1.8 0 3.2 1 3.8 2 .6-1 2-2 3.8-2 3.2 0 5.3 2.9 3.5 6.8-2.1 4.1-9.3 8.4-9.3 8.4Z" fill="currentColor"/></svg>`;
+      const starSvg  = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="currentColor"/></svg>`;
+      const dotSvg   = `<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>`;
+
+      const colors = [
+        'rgba(255,47,143,.85)','rgba(192,132,252,.85)',
+        'rgba(255,122,211,.85)','rgba(56,189,248,.7)',
+        'rgba(251,191,36,.7)','rgba(255,255,255,.6)'
+      ];
+
+      function spawnParticles() {
+        if (reduce) return;
+        const types = [
+          { svg: heartSvg, n: 16, sMin:14, sMax:36, dMin:14, dMax:24, aMin:.1, aMax:.32 },
+          { svg: starSvg,  n: 10, sMin:8,  sMax:20, dMin:12, dMax:20, aMin:.12, aMax:.35 },
+          { svg: dotSvg,   n: 20, sMin:4,  sMax:10, dMin:10, dMax:18, aMin:.08, aMax:.22 },
+        ];
+        types.forEach(({ svg, n, sMin, sMax, dMin, dMax, aMin, aMax }) => {
+          for (let i = 0; i < n; i++) {
+            const el = document.createElement('span');
+            el.className = 'p';
+            el.innerHTML = svg;
+            el.style.setProperty('--l',  `${rand(0,100)}%`);
+            el.style.setProperty('--t',  `${rand(80,120)}%`);
+            el.style.setProperty('--s',  `${rand(sMin,sMax)}px`);
+            el.style.setProperty('--d',  `${rand(dMin,dMax)}s`);
+            el.style.setProperty('--dl', `${rand(0,20)}s`);
+            el.style.setProperty('--sc', `${rand(.8,1.2)}`);
+            el.style.setProperty('--a',  `${rand(aMin,aMax)}`);
+            el.style.setProperty('--c',  pick(colors));
+            pLayer.appendChild(el);
+          }
+        });
+      }
+    })();
+    </script>
+  </body>
+</html>

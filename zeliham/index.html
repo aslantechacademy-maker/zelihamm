@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ff4fa3" />
+    <title>Zeliham | Kalp ve Çiçek</title>
+    <style>
+/* Minimal heart + flower animation screen */
+:root{
+  --bgA:#7c3aed;
+  --bgB:#ff4fa3;
+  --pink:#ff2f8f;
+  --vio:#7c3aed;
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+
+body{
+  margin:0;
+  overflow:hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+  background:
+    radial-gradient(900px 600px at 10% -10%, rgba(255,47,143,.28) 0%, rgba(255,47,143,0) 60%),
+    radial-gradient(900px 620px at 95% 5%, rgba(124,58,237,.28) 0%, rgba(124,58,237,0) 55%),
+    linear-gradient(135deg, #090012, #250035 40%, #0f001d);
+}
+
+.bg{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255,255,255,.55) 0 3px, transparent 4px),
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,.45) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 65% 10%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 22%, rgba(255,255,255,.35) 0 2.2px, transparent 3px),
+    radial-gradient(circle at 20% 70%, rgba(255,255,255,.35) 0 2px, transparent 3px),
+    radial-gradient(circle at 60% 75%, rgba(255,255,255,.4) 0 2.2px, transparent 3px),
+    radial-gradient(circle at 80% 85%, rgba(255,255,255,.3) 0 2px, transparent 3px);
+  opacity:.38;
+  transform: translateZ(0);
+}
+
+.bg-layer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:1;
+}
+
+.bg-stars{
+  z-index:2;
+}
+
+.flower-area {
+  position: fixed;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  max-width: 600px;
+  height: 90vh;
+  z-index: 5;
+  pointer-events: none;
+  animation: mainGrow 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, gentleSwayArea 10s ease-in-out infinite 6s;
+  transform-origin: bottom center;
+}
+
+@keyframes mainGrow {
+  0% { transform: translateX(-50%) scale(0.2) translateY(100px); opacity: 0; }
+  100% { transform: translateX(-50%) scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes gentleSwayArea {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  50% { transform: translateX(-50%) rotate(1.5deg); }
+}
+
+.magic-flower {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.real-stem {
+  stroke-dasharray: 800;
+  stroke-dashoffset: 800;
+  animation: growStem 3.5s ease-in-out forwards;
+}
+
+@keyframes growStem {
+  from { stroke-dashoffset: 800; }
+  to { stroke-dashoffset: 0; }
+}
+
+.leaf-group {
+  transform: translate(var(--tx), var(--ty));
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+}
+.leaf-group .real-leaf {
+  transform: scale(0) rotate(0deg);
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: leafOpen 2s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards;
+  animation-delay: var(--ly-delay);
+}
+@keyframes leafOpen {
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  100% { transform: scale(1) rotate(var(--ly-rot)); opacity: 1; }
+}
+
+.petal {
+  transform: scale(0) rotate(0deg);
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: petalOpen 2.5s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+  animation-delay: var(--pt-delay);
+}
+@keyframes petalOpen {
+  0% { transform: scale(0) rotate(0deg); opacity: 0; }
+  100% { transform: scale(1) rotate(var(--rt)); opacity: 1; }
+}
+
+.core {
+  transform: scale(0);
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: coreShow 2s ease-out forwards;
+  animation-delay: var(--core-delay);
+}
+@keyframes coreShow {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.head-sway {
+  animation: headWiggle 6s ease-in-out infinite 6s;
+  transform-origin: 200px 150px;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.45));
+}
+@keyframes headWiggle {
+  0%, 100% { transform: translate(200px, 150px) rotate(0deg); }
+  50% { transform: translate(200px, 150px) rotate(-1.5deg); }
+}
+
+.floaty{
+  position:absolute;
+  left: var(--left, 50%);
+  top: var(--top, 100%);
+  width: var(--size, 34px);
+  height: var(--size, 34px);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+  opacity: var(--alpha, .35);
+  color: var(--color, rgba(255,255,255,.9));
+  animation: drift var(--dur, 10s) ease-in-out var(--del, 0s) infinite;
+  filter: drop-shadow(0 16px 30px rgba(255, 47, 143, .24));
+  will-change: transform, opacity;
+}
+
+.floaty svg{
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+@keyframes drift{
+  0%{
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(0) scale(var(--scale, 1));
+    opacity: 0;
+  }
+  10%{
+    opacity: var(--alpha, .35);
+  }
+  55%{
+    opacity: var(--alpha, .35);
+  }
+  100%{
+    transform: translate(-50%, -50%) rotate(calc(var(--rot, 0deg) + 28deg)) translateY(-130vh) scale(calc(var(--scale, 1) * 1.08));
+    opacity: 0;
+  }
+}
+
+.flower{
+  filter: drop-shadow(0 18px 36px rgba(124, 58, 237, .24));
+}
+
+@keyframes twinkle{
+  0%,100%{ filter: drop-shadow(0 18px 34px rgba(124, 58, 237, .22)); }
+  50%{ filter: drop-shadow(0 24px 44px rgba(255, 47, 143, .32)); }
+}
+
+.twinkle{
+  animation: drift var(--dur, 10s) ease-in-out var(--del, 0s) infinite, twinkle 3.8s ease-in-out infinite;
+}
+
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  padding:0;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+  border:0;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .floaty{ animation: none; opacity: .25; }
+}
+
+.star-shoot{
+  position:absolute;
+  left: var(--left, 50%);
+  top: var(--top, 50%);
+  width: var(--w, 140px);
+  height: 2px;
+  transform: translate(-50%, -50%) rotate(var(--rot, -35deg));
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.95) 42%, rgba(255,255,255,0) 100%);
+  opacity: 0;
+  filter: drop-shadow(0 0 14px rgba(255,255,255,.85));
+  animation: starShoot var(--dur, 6s) ease-in-out both;
+  pointer-events:none;
+}
+
+@keyframes starShoot{
+  0%{
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rot, -35deg)) translate(0, 0);
+  }
+  15%{
+    opacity: 1;
+  }
+  100%{
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--rot, -35deg)) translate(var(--dx, 140px), var(--dy, -220px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .star-shoot{ display:none; }
+  .flower-area{ animation: none; transform: translateX(-50%); }
+  .real-stem{ animation: none; stroke-dashoffset: 0; }
+  .real-leaf{ animation: none; transform: scale(1) rotate(var(--ly-rot)); opacity: 1; }
+  .petal{ animation: none; transform: scale(1) rotate(var(--rt)); opacity: 1; }
+  .core{ animation: none; transform: scale(1); opacity: 1; }
+  .head-sway{ animation: none; transform: translate(200px, 150px) rotate(0deg); }
+}
+
+.next-link{
+  position: fixed;
+  left: 50%;
+  bottom: 4.5vh;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .8rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  text-decoration: none;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  font-size: .82rem;
+  letter-spacing: .04em;
+  opacity: 0;
+  animation: linkFadeIn 1.2s ease forwards, linkPulse 2.6s ease-in-out 6s infinite;
+  animation-delay: 5s, 6s;
+  transition: background .3s ease, transform .2s ease, box-shadow .3s ease;
+}
+.next-link:hover{
+  background: linear-gradient(90deg, var(--pink), var(--vio));
+  box-shadow: 0 10px 26px rgba(255,47,143,.35);
+  transform: translateX(-50%) translateY(-2px);
+}
+.next-link svg{ transition: transform .3s ease; }
+.next-link:hover svg{ transform: translateX(3px); }
+
+@keyframes linkFadeIn{
+  from{ opacity:0; transform: translateX(-50%) translateY(10px); }
+  to{ opacity:1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes linkPulse{
+  0%,100%{ box-shadow: 0 0 0 0 rgba(255,47,143,.35); }
+  50%{ box-shadow: 0 0 0 8px rgba(255,47,143,0); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .next-link{ animation: none; opacity: 1; }
+}
+    </style>
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="bg-layer bg-hearts" id="bgHearts" aria-hidden="true"></div>
+    <div class="bg-layer bg-flowers" id="bgFlowers" aria-hidden="true"></div>
+    <div class="bg-layer bg-stars" id="bgStars" aria-hidden="true"></div>
+
+    <div class="flower-area" aria-hidden="true">
+      <svg viewBox="0 0 400 700" class="magic-flower" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="stemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1b5e20" />
+            <stop offset="50%" stop-color="#4caf50" />
+            <stop offset="100%" stop-color="#144d18" />
+          </linearGradient>
+
+          <linearGradient id="leafGradLeft" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#144d18" />
+            <stop offset="100%" stop-color="#4caf50" />
+          </linearGradient>
+
+          <linearGradient id="leafGradRight" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#144d18" />
+            <stop offset="100%" stop-color="#4caf50" />
+          </linearGradient>
+
+          <linearGradient id="petal1" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stop-color="#4a00e0" />
+            <stop offset="50%" stop-color="#8e2de2" />
+            <stop offset="100%" stop-color="#ff2f8f" />
+          </linearGradient>
+
+          <linearGradient id="petal2" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stop-color="#c2185b" />
+            <stop offset="50%" stop-color="#ff4fa3" />
+            <stop offset="100%" stop-color="#ffea94" />
+          </linearGradient>
+
+          <linearGradient id="petal3" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stop-color="#ff2f8f" />
+            <stop offset="50%" stop-color="#ff7ad3" />
+            <stop offset="100%" stop-color="#ffffff" />
+          </linearGradient>
+        </defs>
+
+        <path class="real-stem" d="M 200 700 C 200 600, 160 400, 200 150" fill="none" stroke="url(#stemGrad)" stroke-width="12" stroke-linecap="round" />
+
+        <g class="leaf-group" style="--ly-delay: 1.0s; --ly-rot: -15deg; --tx: 192px; --ty: 530px;">
+          <path class="real-leaf" d="M 0 0 C -40 -10 -70 -40 -90 -90 C -30 -80 0 -40 0 0" fill="url(#leafGradLeft)" />
+        </g>
+        <g class="leaf-group" style="--ly-delay: 1.5s; --ly-rot: 20deg; --tx: 185px; --ty: 425px;">
+          <path class="real-leaf" d="M 0 0 C 40 -10 70 -40 90 -90 C 30 -80 0 -40 0 0" fill="url(#leafGradRight)" />
+        </g>
+        <g class="leaf-group" style="--ly-delay: 2.0s; --ly-rot: -25deg; --tx: 182px; --ty: 280px;">
+          <path class="real-leaf" d="M 0 0 C -30 -10 -50 -30 -70 -70 C -20 -60 0 -30 0 0" fill="url(#leafGradLeft)" />
+        </g>
+
+        <g transform="translate(200, 150)" class="head-sway">
+          <!-- Layer 1 -->
+          <g class="petal" style="--rt: -90deg; --pt-delay: 2.3s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+          <g class="petal" style="--rt: -60deg; --pt-delay: 2.4s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+          <g class="petal" style="--rt: -30deg; --pt-delay: 2.5s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+          <g class="petal" style="--rt: 0deg; --pt-delay: 2.6s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+          <g class="petal" style="--rt: 30deg; --pt-delay: 2.7s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+          <g class="petal" style="--rt: 60deg; --pt-delay: 2.8s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+          <g class="petal" style="--rt: 90deg; --pt-delay: 2.9s;">
+            <path d="M 0 0 C -30 -40 -50 -120 0 -170 C 50 -120 30 -40 0 0" fill="url(#petal1)" />
+          </g>
+
+          <!-- Layer 2 -->
+          <g class="petal" style="--rt: -75deg; --pt-delay: 3.1s;">
+            <path d="M 0 0 C -25 -30 -45 -100 0 -140 C 45 -100 25 -30 0 0" fill="url(#petal2)" opacity="0.9" />
+          </g>
+          <g class="petal" style="--rt: -45deg; --pt-delay: 3.2s;">
+            <path d="M 0 0 C -25 -30 -45 -100 0 -140 C 45 -100 25 -30 0 0" fill="url(#petal2)" opacity="0.9" />
+          </g>
+          <g class="petal" style="--rt: -15deg; --pt-delay: 3.3s;">
+            <path d="M 0 0 C -25 -30 -45 -100 0 -140 C 45 -100 25 -30 0 0" fill="url(#petal2)" opacity="0.9" />
+          </g>
+          <g class="petal" style="--rt: 15deg; --pt-delay: 3.4s;">
+            <path d="M 0 0 C -25 -30 -45 -100 0 -140 C 45 -100 25 -30 0 0" fill="url(#petal2)" opacity="0.9" />
+          </g>
+          <g class="petal" style="--rt: 45deg; --pt-delay: 3.5s;">
+            <path d="M 0 0 C -25 -30 -45 -100 0 -140 C 45 -100 25 -30 0 0" fill="url(#petal2)" opacity="0.9" />
+          </g>
+          <g class="petal" style="--rt: 75deg; --pt-delay: 3.6s;">
+            <path d="M 0 0 C -25 -30 -45 -100 0 -140 C 45 -100 25 -30 0 0" fill="url(#petal2)" opacity="0.9" />
+          </g>
+
+          <!-- Layer 3 -->
+          <g class="petal" style="--rt: -45deg; --pt-delay: 3.8s;">
+            <path d="M 0 0 C -20 -20 -35 -70 0 -100 C 35 -70 20 -20 0 0" fill="url(#petal3)" opacity="0.95" />
+          </g>
+          <g class="petal" style="--rt: -15deg; --pt-delay: 3.9s;">
+            <path d="M 0 0 C -20 -20 -35 -70 0 -100 C 35 -70 20 -20 0 0" fill="url(#petal3)" opacity="0.95" />
+          </g>
+          <g class="petal" style="--rt: 15deg; --pt-delay: 4.0s;">
+            <path d="M 0 0 C -20 -20 -35 -70 0 -100 C 35 -70 20 -20 0 0" fill="url(#petal3)" opacity="0.95" />
+          </g>
+          <g class="petal" style="--rt: 45deg; --pt-delay: 4.1s;">
+            <path d="M 0 0 C -20 -20 -35 -70 0 -100 C 35 -70 20 -20 0 0" fill="url(#petal3)" opacity="0.95" />
+          </g>
+
+          <!-- Core / Pistil -->
+          <g class="core" style="--core-delay: 4.5s;">
+            <circle cx="0" cy="-5" r="14" fill="#ffb300" />
+            <circle cx="-8" cy="-12" r="6" fill="#ffe259" />
+            <circle cx="8" cy="-12" r="6" fill="#ffe259" />
+            <circle cx="0" cy="-20" r="7" fill="#fff" opacity="0.8" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <main class="sr-only" aria-live="polite">
+      <h1>Zeliham</h1>
+      <p>Kalp ve çiçek animasyonu.</p>
+    </main>
+
+    <a href="zeliham-2.html" class="next-link" aria-label="Sürprize devam et">
+      <span>Sürprizim Var</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+
+    <script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const bgHearts = $("bgHearts");
+  const bgFlowers = $("bgFlowers");
+  const bgStars = $("bgStars");
+
+  if (!bgHearts || !bgFlowers || !bgStars) return;
+
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const heartSvg = `
+    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 20.4s-7.2-4.3-9.3-8.4C.9 8.1 3 5.2 6.2 5.2c1.8 0 3.2 1 3.8 2 .6-1 2-2 3.8-2 3.2 0 5.3 2.9 3.5 6.8-2.1 4.1-9.3 8.4-9.3 8.4Z" fill="currentColor"/>
+    </svg>
+  `.trim();
+
+  const flowerSvg = `
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g>
+        <circle cx="32" cy="32" r="8.5" fill="currentColor" opacity="0.92"/>
+        <g fill="currentColor">
+          <path d="M32 6c5.5 0 9.5 12 9.5 18 0 6-4 10-9.5 10s-9.5-4-9.5-10C22.5 18 26.5 6 32 6Z" opacity="0.9"/>
+          <path d="M58 32c0 5.5-12 9.5-18 9.5-6 0-10-4-10-9.5s4-9.5 10-9.5c6 0 18 4 18 9.5Z" opacity="0.85"/>
+          <path d="M32 58c-5.5 0-9.5-12-9.5-18 0-6 4-10 9.5-10s9.5 4 9.5 10c0 6-4 18-9.5 18Z" opacity="0.9"/>
+          <path d="M6 32c0-5.5 12-9.5 18-9.5 6 0 10 4 10 9.5s-4 9.5-10 9.5c-6 0-18-4-18-9.5Z" opacity="0.85"/>
+          <path d="M48.3 15.7c3.9 3.9-2.7 15-7.3 19.6-4.2 4.2-10.1 4.2-14.3 0s-4.2-10.1 0-14.3c4.6-4.6 15.7-11.2 21.6-5.3Z" opacity="0.75"/>
+          <path d="M48.3 48.3c-3.9 3.9-15-.7-19.6-5.3-4.2-4.2-4.2-10.1 0-14.3s10.1-4.2 14.3 0c4.6 4.6 9.2 15.7 5.3 19.6Z" opacity="0.75"/>
+        </g>
+      </g>
+    </svg>
+  `.trim();
+
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  const randi = (min, max) => Math.floor(rand(min, max + 1));
+  const pick = (arr) => arr[randi(0, arr.length - 1)];
+
+  const heartColors = ["rgba(255, 47, 143, .95)", "rgba(255, 92, 195, .95)", "rgba(255, 179, 225, .95)", "rgba(124, 58, 237, .95)"];
+  const flowerColors = ["rgba(255, 47, 143, .92)", "rgba(255, 92, 195, .92)", "rgba(255, 179, 225, .92)", "rgba(124, 58, 237, .92)", "rgba(255, 255, 255, .75)"];
+
+  const spawn = ({ container, kindSvg, count, className, colorPool, sizeMin, sizeMax, durMin, durMax, alphaMin, alphaMax }) => {
+    for (let i = 0; i < count; i += 1) {
+      const el = document.createElement("span");
+      el.className = `floaty ${className}`.trim();
+      el.innerHTML = kindSvg;
+
+      const left = rand(0, 100);
+      const top = rand(65, 115);
+      const size = rand(sizeMin, sizeMax);
+      const dur = rand(durMin, durMax);
+      const del = rand(0, reduce ? 0 : 22);
+      const rot = rand(-25, 25);
+      const scale = rand(0.78, 1.25);
+      const alpha = rand(alphaMin, alphaMax);
+
+      el.style.setProperty("--left", `${left}%`);
+      el.style.setProperty("--top", `${top}%`);
+      el.style.setProperty("--size", `${size}px`);
+      el.style.setProperty("--dur", `${dur}s`);
+      el.style.setProperty("--del", `${del}s`);
+      el.style.setProperty("--rot", `${rot}deg`);
+      el.style.setProperty("--scale", `${scale}`);
+      el.style.setProperty("--alpha", `${alpha}`);
+      el.style.setProperty("--color", pick(colorPool));
+
+      if (!reduce && Math.random() < 0.35) el.classList.add("twinkle");
+
+      container.appendChild(el);
+    }
+  };
+
+  const heartsCount = reduce ? 14 : Math.min(22, Math.floor(window.innerWidth / 16));
+  const flowersCount = reduce ? 10 : Math.min(18, Math.floor(window.innerWidth / 20));
+
+  setTimeout(() => {
+    spawn({
+      container: bgHearts,
+      kindSvg: heartSvg,
+      count: heartsCount,
+      className: "",
+      colorPool: heartColors,
+      sizeMin: 20,
+      sizeMax: 52,
+      durMin: 14,
+      durMax: 26,
+      alphaMin: 0.16,
+      alphaMax: 0.44
+    });
+
+    spawn({
+      container: bgFlowers,
+      kindSvg: flowerSvg,
+      count: flowersCount,
+      className: "flower",
+      colorPool: flowerColors,
+      sizeMin: 24,
+      sizeMax: 68,
+      durMin: 18,
+      durMax: 32,
+      alphaMin: 0.14,
+      alphaMax: 0.40
+    });
+  }, 400);
+
+  let starTimer = null;
+  let activeStars = 0;
+  const maxStars = reduce ? 4 : 8;
+
+  function spawnStar() {
+    if (reduce) return;
+    if (!bgStars || activeStars >= maxStars) return;
+
+    const star = document.createElement("span");
+    star.className = "star-shoot";
+
+    const left = rand(0, 100);
+    const top = rand(15, 85);
+    const rot = rand(-60, -20);
+    const w = rand(100, 180);
+    const dur = rand(3.8, 6.4);
+    const dx = rand(140, Math.min(320, window.innerWidth * 0.45));
+    const dy = -rand(180, Math.min(420, window.innerHeight * 0.55));
+
+    star.style.setProperty("--left", `${left}%`);
+    star.style.setProperty("--top", `${top}%`);
+    star.style.setProperty("--rot", `${rot}deg`);
+    star.style.setProperty("--w", `${w}px`);
+    star.style.setProperty("--dur", `${dur}s`);
+    star.style.setProperty("--dx", `${dx}px`);
+    star.style.setProperty("--dy", `${dy}px`);
+
+    activeStars += 1;
+    star.addEventListener("animationend", () => {
+      star.remove();
+      activeStars = Math.max(0, activeStars - 1);
+    }, { once: true });
+
+    bgStars.appendChild(star);
+  }
+
+  function startStars() {
+    if (!bgStars) return;
+    bgStars.innerHTML = "";
+    activeStars = 0;
+    if (starTimer) window.clearInterval(starTimer);
+    if (reduce) return;
+    const intervalMs = 2200;
+    starTimer = window.setInterval(spawnStar, intervalMs);
+    for (let i = 0; i < 3; i += 1) {
+      window.setTimeout(spawnStar, 200 * i);
+    }
+  }
+
+  startStars();
+
+  let lastWidth = window.innerWidth;
+  let resizeTimeout = null;
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastWidth) return;
+    lastWidth = window.innerWidth;
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+      bgHearts.innerHTML = "";
+      bgFlowers.innerHTML = "";
+      if (bgStars) bgStars.innerHTML = "";
+      if (!bgHearts || !bgFlowers) return;
+
+      const heartsCount2 = reduce ? 14 : Math.min(22, Math.floor(window.innerWidth / 16));
+      const flowersCount2 = reduce ? 10 : Math.min(18, Math.floor(window.innerWidth / 20));
+
+      spawn({ container: bgHearts, kindSvg: heartSvg, count: heartsCount2, className: "", colorPool: heartColors, sizeMin: 20, sizeMax: 52, durMin: 14, durMax: 26, alphaMin: 0.16, alphaMax: 0.44 });
+      spawn({ container: bgFlowers, kindSvg: flowerSvg, count: flowersCount2, className: "flower", colorPool: flowerColors, sizeMin: 24, sizeMax: 68, durMin: 18, durMax: 32, alphaMin: 0.14, alphaMax: 0.40 });
+      startStars();
+    }, 250);
+  });
+})();
+    </script>
+  </body>
+</html>
